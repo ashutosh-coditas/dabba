@@ -1,0 +1,3 @@
+# Copy to .envrc, then run: direnv allow
+# Loads .env into your shell when you cd into the project.
+dotenv_if_exists .env

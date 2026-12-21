@@ -21,7 +21,7 @@
 <!-- Commands, queries, events consumed and emitted. -->
 
 ## Acceptance criteria
-- [ ] <PREFIX>-001: 
+- [ ] <PREFIX>-001:
 
 ## Edge cases and exceptions
 

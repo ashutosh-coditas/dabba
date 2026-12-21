@@ -6,7 +6,7 @@
 - Last updated: <date>
 
 ## Milestones
-1. 
+1.
 
 ## Dependencies
 <!-- Modules or decisions this work waits on. -->

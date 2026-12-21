@@ -1,0 +1,42 @@
+# OPTIONAL. Local development uses native Postgres and Redis (see docs/engineering/local-setup.md).
+# Kept ready for CI parity, clean resets and onboarding. Start with: make docker-up
+name: dabba
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: dabba-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dabba
+      POSTGRES_PASSWORD: dabba
+      POSTGRES_DB: dabba_dev
+      TZ: UTC
+    ports:
+      # 5433 on the host: 5432 is used by another local Postgres.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - dabba_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dabba -d dabba_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7
+    container_name: dabba-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - dabba_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  dabba_pgdata:
+  dabba_redisdata:
