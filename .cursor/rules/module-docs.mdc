@@ -1,0 +1,13 @@
+---
+description: Module documentation conventions (spec, design, plan, tasks, test-cases)
+globs: **/modules/**/docs/*.md,**/features/**/docs/*.md
+alwaysApply: false
+---
+
+# Module docs
+
+- Each module has five docs: `spec`, `design`, `plan`, `tasks`, `test-cases`.
+- Each doc starts with a header: module, status, owner, last updated.
+- Requirement IDs use the module prefix (for example `SUB-012`) and tie spec, tasks, tests and code together.
+- Update the docs in the same change as the code.
+- Scaffold new modules with the `module-docs` skill.

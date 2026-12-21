@@ -1,0 +1,15 @@
+---
+description: Money, ledger and payment rules for Dabba
+globs: apps/api/src/modules/{ledger,payments,payouts,compensation}/**
+alwaysApply: false
+---
+
+# Money and ledger
+
+- Amounts are integer paise, never floats. Name fields `amountPaise`.
+- Ledger entries are append-only. Correct mistakes with a reversing entry; never update or delete.
+- Every business event posts balanced entries (debits = credits) in one transaction.
+- Every money-moving operation takes an idempotency key. A retry must be a no-op.
+- Webhooks: verify the signature and dedupe by event id.
+- Run the `ledger-change-checklist` skill before and after changes here.
+- Tests required: balance invariant (property test), idempotency, rounding.

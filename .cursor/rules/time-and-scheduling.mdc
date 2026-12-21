@@ -1,0 +1,12 @@
+---
+description: Time, cutoff and scheduling rules for Dabba
+globs: apps/api/src/modules/{subscriptions,meal-orders,platform}/**
+alwaysApply: false
+---
+
+# Time and scheduling
+
+- Never call `Date.now()` or `new Date()` in domain code. Inject the `Clock` from `platform`.
+- Store UTC. Evaluate business rules (cutoff, lunch window, payout day) in `Asia/Kolkata`.
+- Cutoff and window values come from settings, never constants.
+- Tests use the fake clock and cover boundaries (one minute before and after).

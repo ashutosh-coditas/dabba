@@ -1,0 +1,13 @@
+---
+description: i18n, design token and UX state rules for Dabba web apps
+globs: apps/*/src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Frontend: i18n, tokens, states
+
+- No hard-coded user-facing strings. Use the i18n package (English now, Hindi later).
+- No hard-coded colors, spacing or fonts. Use design tokens from `packages/ui`.
+- Every screen handles loading, empty and error states. The rider app also shows offline and sync status.
+- Show allergens and diet with an icon plus color, never color alone.
+- Tap targets are at least 44px. Contrast meets WCAG AA.
