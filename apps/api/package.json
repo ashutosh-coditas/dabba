@@ -1,0 +1,10 @@
+{
+  "name": "@dabba/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Dabba backend (NestJS modular monolith, added in D5)",
+  "scripts": {
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

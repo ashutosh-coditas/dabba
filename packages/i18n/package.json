@@ -1,0 +1,10 @@
+{
+  "name": "@dabba/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Translations and message-key conventions",
+  "scripts": {
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}
