@@ -105,3 +105,8 @@ export function weekdayOf(date: BusinessDate): Weekday {
 export function toDbDate(date: BusinessDate): Date {
   return utcMidnight(date);
 }
+
+/** Converts a Postgres DATE value (read back as UTC midnight) to a business date. */
+export function fromDbDate(value: Date): BusinessDate {
+  return value.toISOString().slice(0, 10);
+}

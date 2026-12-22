@@ -1,0 +1,147 @@
+// Catalog module tables (see apps/api/src/modules/catalog/docs/design.md).
+// Cooks, delivery areas, dishes, weekly menus and daily capacity.
+
+enum CookStatus {
+  pending
+  active
+  suspended
+
+  @@map("cook_status")
+}
+
+/// What a dish is, from strictest to most open. A customer who eats `veg` accepts `veg` and `jain`.
+enum DietCategory {
+  non_veg
+  veg
+  jain
+
+  @@map("diet_category")
+}
+
+enum MenuStatus {
+  draft
+  published
+
+  @@map("menu_status")
+}
+
+/// An area cooks deliver to and customers live in (CAT-004).
+model KitchenArea {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code      String   @unique
+  name      String
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  cooks CookArea[]
+
+  @@map("kitchen_area")
+}
+
+/// A home cook. One per cook user. Only `active` cooks are shown to customers.
+model Cook {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String     @unique @map("user_id") @db.Uuid
+  kitchenName   String     @map("kitchen_name")
+  status        CookStatus @default(pending)
+  /// Meals per day when no day-specific capacity is set (BR-011).
+  dailyCapacity Int        @default(20) @map("daily_capacity")
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         AppUser           @relation(fields: [userId], references: [id])
+  areas        CookArea[]
+  dishes       Dish[]
+  menuWeeks    MenuWeek[]
+  capacityDays CookCapacityDay[]
+
+  @@map("cook")
+}
+
+model CookArea {
+  cookId String @map("cook_id") @db.Uuid
+  areaId String @map("area_id") @db.Uuid
+
+  cook Cook        @relation(fields: [cookId], references: [id])
+  area KitchenArea @relation(fields: [areaId], references: [id])
+
+  @@id([cookId, areaId])
+  @@index([areaId])
+  @@map("cook_area")
+}
+
+/// A dish a cook can put on a menu. The cook sets the price (CAT-003).
+model Dish {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cookId        String       @map("cook_id") @db.Uuid
+  name          String
+  description   String?
+  diet          DietCategory
+  noOnionGarlic Boolean      @default(false) @map("no_onion_garlic")
+  /// Codes from the fixed allergen list (domain/diet.ts); the database checks them too.
+  allergens     String[]
+  pricePaise    Int          @map("price_paise")
+  /// Dishes are archived, never deleted, so old menus and orders keep their history.
+  isActive      Boolean      @default(true) @map("is_active")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  cook  Cook       @relation(fields: [cookId], references: [id])
+  items MenuItem[]
+
+  @@index([cookId])
+  @@map("dish")
+}
+
+/// A cook's menu for one week (Monday start). Once published it cannot change.
+model MenuWeek {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cookId      String     @map("cook_id") @db.Uuid
+  weekStart   DateTime   @map("week_start") @db.Date
+  status      MenuStatus @default(draft)
+  publishedAt DateTime?  @map("published_at") @db.Timestamptz(3)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  cook  Cook       @relation(fields: [cookId], references: [id])
+  items MenuItem[]
+
+  @@unique([cookId, weekStart])
+  @@map("menu_week")
+}
+
+/// One dish on one service date. Name, diet, allergens and price are copied from the dish
+/// so later edits to the dish never change a menu customers already saw.
+model MenuItem {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  menuWeekId    String       @map("menu_week_id") @db.Uuid
+  serviceDate   DateTime     @map("service_date") @db.Date
+  dishId        String       @map("dish_id") @db.Uuid
+  dishName      String       @map("dish_name")
+  diet          DietCategory
+  noOnionGarlic Boolean      @map("no_onion_garlic")
+  allergens     String[]
+  pricePaise    Int          @map("price_paise")
+
+  menuWeek MenuWeek @relation(fields: [menuWeekId], references: [id])
+  dish     Dish     @relation(fields: [dishId], references: [id])
+
+  @@unique([menuWeekId, serviceDate])
+  @@index([dishId])
+  @@map("menu_item")
+}
+
+/// How many meals a cook can make on a date and how many are taken. The database refuses
+/// `reserved > capacity`, so concurrent bookings can never overshoot (CAT-002).
+model CookCapacityDay {
+  cookId      String   @map("cook_id") @db.Uuid
+  serviceDate DateTime @map("service_date") @db.Date
+  capacity    Int
+  reserved    Int      @default(0)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  cook Cook @relation(fields: [cookId], references: [id])
+
+  @@id([cookId, serviceDate])
+  @@map("cook_capacity_day")
+}

@@ -35,8 +35,19 @@ Draft for the demo scope. The schema is built module by module in D5 to D7 using
 ## customers (planned)
 `customer` (user, name), `address` (customer, label, lat, lng, handover_note, handover_contact), `dietary_profile` (customer or member, diet, allergens[]).
 
-## catalog (planned)
-`cook` (user, kitchen name, area, status, is_backup), `kitchen_area`, `menu_week`, `dish` (name, diet, allergens[], price_paise), `cook_capacity_day` (`cook_id`, `service_date`, `capacity`, `reserved`; **CHECK reserved <= capacity**, unique per cook and date), `cook_unavailability`.
+## catalog (built, D6.2b)
+
+| Table | Notes |
+|---|---|
+| `kitchen_area` | `code` unique, `name`, `is_active` |
+| `cook` | `user_id` unique, `kitchen_name`, `status` (pending, active, suspended), `daily_capacity` (CHECK at least 1) |
+| `cook_area` | Cook and area, composite primary key |
+| `dish` | `cook_id`, `diet` (non_veg, veg, jain), `no_onion_garlic`, `allergens[]` (CHECK: known codes only), `price_paise` (CHECK greater than 0), `is_active` |
+| `menu_week` | Unique per cook and `week_start` (CHECK Monday); `status` draft or published |
+| `menu_item` | Unique per week and `service_date`; snapshot of the dish (name, diet, allergens, price). Triggers freeze items of a published week and keep dates inside the week |
+| `cook_capacity_day` | Primary key (`cook_id`, `service_date`); **CHECK `0 <= reserved <= capacity`**; rows created lazily from the cook's standard capacity |
+
+Planned for D7: `cook_unavailability`, backup-cook flag.
 
 ## subscriptions (planned)
 `plan`, `subscription` (customer, cook, plan, status, period start and end), `subscription_member`, `skip` (subscription, service_date, kind: skip or pause, reason, created_at), `redirect`.

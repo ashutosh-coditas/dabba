@@ -481,6 +481,662 @@
         ]
       }
     },
+    "/v1/catalog/areas": {
+      "get": {
+        "operationId": "CatalogController_listAreas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AreaViewDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      },
+      "post": {
+        "operationId": "CatalogController_createArea",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/areas/{id}/deactivate": {
+      "post": {
+        "operationId": "CatalogController_deactivateArea",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/areas/{id}/activate": {
+      "post": {
+        "operationId": "CatalogController_activateArea",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/cooks": {
+      "get": {
+        "operationId": "CatalogController_listCooks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CookViewDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      },
+      "post": {
+        "operationId": "CatalogController_createCook",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/cooks/{id}": {
+      "get": {
+        "operationId": "CatalogController_getCook",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/cooks/{id}/menu": {
+      "get": {
+        "operationId": "CatalogController_getMenu",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/cooks/{id}/areas": {
+      "put": {
+        "operationId": "CatalogController_setCookAreas",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/cooks/{id}/activate": {
+      "post": {
+        "operationId": "CatalogController_activateCook",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/cooks/{id}/suspend": {
+      "post": {
+        "operationId": "CatalogController_suspendCook",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/cook/profile": {
+      "get": {
+        "operationId": "CookStudioController_profile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cook"
+        ]
+      },
+      "patch": {
+        "operationId": "CookStudioController_updateProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cook"
+        ]
+      }
+    },
+    "/v1/cook/dishes": {
+      "get": {
+        "operationId": "CookStudioController_listDishes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DishViewDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cook"
+        ]
+      },
+      "post": {
+        "operationId": "CookStudioController_createDish",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DishViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cook"
+        ]
+      }
+    },
+    "/v1/cook/dishes/{id}": {
+      "patch": {
+        "operationId": "CookStudioController_updateDish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DishViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cook"
+        ]
+      }
+    },
+    "/v1/cook/menus/{weekStart}": {
+      "get": {
+        "operationId": "CookStudioController_getMenu",
+        "parameters": [
+          {
+            "name": "weekStart",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cook"
+        ]
+      },
+      "put": {
+        "operationId": "CookStudioController_saveMenu",
+        "parameters": [
+          {
+            "name": "weekStart",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cook"
+        ]
+      }
+    },
+    "/v1/cook/menus/{weekStart}/publish": {
+      "post": {
+        "operationId": "CookStudioController_publishMenu",
+        "parameters": [
+          {
+            "name": "weekStart",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cook"
+        ]
+      }
+    },
+    "/v1/cook/capacity": {
+      "get": {
+        "operationId": "CookStudioController_capacityRange",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CapacityViewDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cook"
+        ]
+      }
+    },
+    "/v1/cook/capacity/{date}": {
+      "put": {
+        "operationId": "CookStudioController_setCapacity",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityViewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cook"
+        ]
+      }
+    },
     "/v1/ledger/trial-balance": {
       "get": {
         "operationId": "LedgerController_trialBalance",
@@ -855,6 +1511,268 @@
           "code",
           "expiresAt",
           "sentAt"
+        ]
+      },
+      "AreaViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "koregaon-park"
+          },
+          "name": {
+            "type": "string",
+            "example": "Koregaon Park"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "isActive"
+        ]
+      },
+      "CookAreaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ]
+      },
+      "CookViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kitchenName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "suspended"
+            ]
+          },
+          "dailyCapacity": {
+            "type": "number",
+            "description": "Meals per day when no day-specific capacity is set."
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CookAreaDto"
+            }
+          },
+          "spotsLeft": {
+            "type": "number",
+            "nullable": true,
+            "description": "Free places on the requested date."
+          }
+        },
+        "required": [
+          "id",
+          "kitchenName",
+          "status",
+          "dailyCapacity",
+          "areas",
+          "spotsLeft"
+        ]
+      },
+      "MenuItemViewDto": {
+        "type": "object",
+        "properties": {
+          "serviceDate": {
+            "type": "string",
+            "example": "2026-12-23"
+          },
+          "dishId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "diet": {
+            "type": "string",
+            "enum": [
+              "non_veg",
+              "veg",
+              "jain"
+            ]
+          },
+          "noOnionGarlic": {
+            "type": "boolean"
+          },
+          "allergens": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "peanut",
+                "tree_nut",
+                "milk",
+                "egg",
+                "gluten",
+                "soy",
+                "fish",
+                "shellfish",
+                "sesame",
+                "mustard"
+              ]
+            }
+          },
+          "pricePaise": {
+            "type": "number",
+            "description": "Integer paise."
+          }
+        },
+        "required": [
+          "serviceDate",
+          "dishId",
+          "name",
+          "diet",
+          "noOnionGarlic",
+          "allergens",
+          "pricePaise"
+        ]
+      },
+      "MenuViewDto": {
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "example": "2026-12-21",
+            "description": "The Monday the week starts."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "none",
+              "draft",
+              "published"
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MenuItemViewDto"
+            }
+          }
+        },
+        "required": [
+          "weekStart",
+          "status",
+          "publishedAt",
+          "items"
+        ]
+      },
+      "DishViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "diet": {
+            "type": "string",
+            "enum": [
+              "non_veg",
+              "veg",
+              "jain"
+            ]
+          },
+          "noOnionGarlic": {
+            "type": "boolean"
+          },
+          "allergens": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "peanut",
+                "tree_nut",
+                "milk",
+                "egg",
+                "gluten",
+                "soy",
+                "fish",
+                "shellfish",
+                "sesame",
+                "mustard"
+              ]
+            }
+          },
+          "pricePaise": {
+            "type": "number",
+            "description": "Integer paise."
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "diet",
+          "noOnionGarlic",
+          "allergens",
+          "pricePaise",
+          "isActive"
+        ]
+      },
+      "CapacityViewDto": {
+        "type": "object",
+        "properties": {
+          "serviceDate": {
+            "type": "string",
+            "example": "2026-12-23"
+          },
+          "capacity": {
+            "type": "number"
+          },
+          "reserved": {
+            "type": "number"
+          },
+          "spotsLeft": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "serviceDate",
+          "capacity",
+          "reserved",
+          "spotsLeft"
         ]
       },
       "AccountBalanceDto": {

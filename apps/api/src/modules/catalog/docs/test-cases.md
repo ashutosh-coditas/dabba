@@ -2,26 +2,33 @@
 
 - Module: catalog
 - Prefix: CAT
-- Status: draft
+- Status: in progress
 - Owner:
 - Last updated: 2026-12-22
 
-One draft case per requirement. Refine into Given/When/Then as each requirement is built. Types: unit, integration, property, e2e.
+Types: unit, integration, property, e2e. Tests live in `src/modules/catalog/tests/`.
 
 | ID | Case | Requirement | Type | Status |
 |---|---|---|---|---|
-| CAT-TC001 | Verify: A cook publishes a weekly menu: dishes with diet tags and allergens. | CAT-001 | unit | todo |
-| CAT-TC002 | Verify: A cook sets her daily meal capacity. The platform never assigns more than that. | CAT-002 | unit | todo |
-| CAT-TC003 | Verify: A cook sets her own prices. The platform does not control them. | CAT-003 | unit | todo |
-| CAT-TC004 | Verify: Customers find cooks that serve their delivery area. | CAT-004 | unit | todo |
-| CAT-TC005 | Verify: A cook can mark a day unavailable (sick, gas finished, festival), which triggers replacement. | CAT-005 | unit | todo |
-| CAT-TC006 | Verify: Menu publishing deadline and rules for changing a published menu. | CAT-006 | unit | todo |
-| CAT-TC007 | Verify: A price change applies from the next billing cycle, not to meals already paid for. | CAT-007 | unit | todo |
-| CAT-TC008 | Verify: Cook onboarding with KYC and FSSAI fields; status pending, active or suspended. | CAT-008 | unit | todo |
-| CAT-TC009 | Verify: Ops can enrol a cook as a backup cook (used for replacement). | CAT-009 | unit | todo |
+| CAT-TC001 | A cook builds a draft week, publishes it, and customers then see dishes with allergens and prices; drafts are invisible to customers. Bad weeks, dates, holidays, duplicates and foreign or archived dishes are refused. (`dishes-and-menus`) | CAT-001 | integration | done |
+| CAT-TC001a | Diet compatibility matrix and allergen hard block, including properties: a Jain dish fits every diet need, any allergen overlap blocks. (`diet`) | CAT-001 | unit, property | done |
+| CAT-TC002 | A cook sets capacity per day within the platform maximum (a setting); cannot lower below places taken; reserve and release are atomic. (`capacity`) | CAT-002 | integration | done |
+| CAT-TC002a | 50 simultaneous reserves on 10 places give exactly 10; mixed reserve and release stay consistent; the database CHECK refuses an oversold day. (`capacity`) | CAT-002 | integration | done |
+| CAT-TC003 | A cook sets and changes her own prices, within the configurable ceiling; zero, negative, fractional and too-high prices are refused. (`dishes-and-menus`) | CAT-003 | integration | done |
+| CAT-TC004 | Customers find active cooks by area with free places on a date; pending and suspended cooks are hidden (404) from customers but visible to ops and to the cook. (`cooks-and-areas`) | CAT-004 | integration | done |
+| CAT-TC005 | A cook marks a day unavailable and replacement is triggered. | CAT-005 | integration | todo (D7) |
+| CAT-TC006 | Menu publishing deadline and change rules. | CAT-006 | unit | blocked (Q-014) |
+| CAT-TC007 | A published menu never changes when the dish is edited later; frozen in the service and by database triggers; concurrent publish gives one winner. (`dishes-and-menus`) | CAT-007 | integration | done (menu part) |
+| CAT-TC008 | Cook activation needs an area, a reason and is audited; only ops can administer cooks. (`cooks-and-areas`) | CAT-008 | integration | done (status part) |
+| CAT-TC009 | Ops can enrol a cook as a backup cook. | CAT-009 | integration | todo (D7) |
 
 ## Time-travel cases
-Use the fake clock: one minute before and after every cutoff, lock, window and payout boundary (see `docs/requirements/business-rules.md`).
+
+- Today's date is allowed in a draft; one minute after midnight IST it is "in the past" (`dishes-and-menus`).
+- Changing `cook.capacity_max` through settings changes the allowed capacity immediately (`capacity`).
 
 ## Failure and concurrency cases
-Retries, duplicate events, simultaneous requests and partial failure. Add the specific cases here as they are designed.
+
+- Parallel reserves never oversell; parallel publishes give one 200 and one 409.
+- Release without a reservation is refused.
+- Reserving for a pending or suspended cook is refused.

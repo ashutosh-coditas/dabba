@@ -35,6 +35,8 @@ model AppUser {
 
   credential StaffCredential?
   sessions   Session[]
+  /// Set when this user is a cook (catalog module).
+  cook       Cook?
 
   @@map("app_user")
 }

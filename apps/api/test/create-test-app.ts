@@ -27,6 +27,13 @@ export async function createTestApp(): Promise<TestApp> {
 }
 
 const TABLES = [
+  'cook_capacity_day',
+  'menu_item',
+  'menu_week',
+  'dish',
+  'cook_area',
+  'cook',
+  'kitchen_area',
   'session',
   'otp_challenge',
   'staff_credential',
