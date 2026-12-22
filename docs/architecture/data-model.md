@@ -53,15 +53,15 @@ returning reserved;   -- no row returned means full
 ## delivery (planned)
 `route`, `stop` (route, kind: pickup or drop, meal_order, sequence, planned and actual times), `delivery_proof` (photo ref, OTP, handover note), `delivery_attempt` (reason), `container` (steel box: status, holder), `container_event`, `rider_action_log` (client action id, client timestamp, server timestamp; unique on client action id for idempotent sync).
 
-## ledger (planned, D6)
+## ledger (built, D6.1)
 Double-entry, append-only.
-- `ledger_account` (code, type: asset, liability, revenue or expense, owner type and id).
-- `journal_entry` (`id`, `event_type`, `idempotency_key` **unique**, `occurred_at`, `description`, reference to the business object).
-- `journal_line` (`entry_id`, `account_id`, `direction`: debit or credit, `amount_paise` > 0).
-- A deferred constraint checks, at commit, that the debits and credits of each entry are equal.
+- `ledger_account` (`code` unique, e.g. `customer_wallet:<id>`; `kind`, `type`: asset, liability, revenue or expense; `owner_id`; `non_negative`).
+- `journal_entry` (`id`, `event_type`, `idempotency_key` **unique**, `request_hash`, `occurred_at`, `posted_at`, `description`, `reference_type` and `reference_id`, `actor`, `reason`, `reverses_entry_id` unique).
+- `journal_line` (`entry_id`, `account_id`, `direction`: debit or credit, `amount_paise` > 0, `line_no`).
+- A deferred constraint trigger checks, at commit, that each entry has at least two lines and equal debits and credits.
 - Updates and deletes are rejected by a trigger. Corrections are new entries with `reverses_entry_id`.
 
-**Chart of accounts (draft)**
+**Chart of accounts**
 | Account | Type | Meaning |
 |---|---|---|
 | `gateway_clearing` | asset | Money held at the gateway or bank |

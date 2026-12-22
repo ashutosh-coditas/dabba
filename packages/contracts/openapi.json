@@ -142,6 +142,111 @@
         ]
       }
     },
+    "/v1/ledger/trial-balance": {
+      "get": {
+        "operationId": "LedgerController_trialBalance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialBalanceDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
+    "/v1/ledger/entries/{id}": {
+      "get": {
+        "operationId": "LedgerController_entry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryViewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
+    "/v1/ledger/accounts/{code}/statement": {
+      "get": {
+        "operationId": "LedgerController_statement",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StatementLineDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
+    "/v1/ledger/reconciliation": {
+      "get": {
+        "operationId": "LedgerController_reconciliation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "HealthController_check",
@@ -278,6 +383,355 @@
           "reason",
           "changedBy",
           "createdAt"
+        ]
+      },
+      "AccountBalanceDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "customer_wallet:7f3a"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "asset",
+              "liability",
+              "revenue",
+              "expense"
+            ]
+          },
+          "balancePaise": {
+            "type": "number",
+            "description": "Integer paise on the account normal side."
+          }
+        },
+        "required": [
+          "code",
+          "kind",
+          "type",
+          "balancePaise"
+        ]
+      },
+      "TrialBalanceDto": {
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountBalanceDto"
+            }
+          },
+          "totalDebitsPaise": {
+            "type": "number"
+          },
+          "totalCreditsPaise": {
+            "type": "number"
+          },
+          "balanced": {
+            "type": "boolean",
+            "description": "True when total debits equal total credits."
+          }
+        },
+        "required": [
+          "accounts",
+          "totalDebitsPaise",
+          "totalCreditsPaise",
+          "balanced"
+        ]
+      },
+      "EntryReferenceDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ]
+      },
+      "EntryLineDto": {
+        "type": "object",
+        "properties": {
+          "lineNo": {
+            "type": "number"
+          },
+          "account": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "debit",
+              "credit"
+            ]
+          },
+          "amountPaise": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "lineNo",
+          "account",
+          "direction",
+          "amountPaise"
+        ]
+      },
+      "EntryViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string"
+          },
+          "postedAt": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "reference": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntryReferenceDto"
+              }
+            ]
+          },
+          "actor": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "reversesEntryId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntryLineDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "eventType",
+          "idempotencyKey",
+          "occurredAt",
+          "postedAt",
+          "description",
+          "reference",
+          "actor",
+          "reason",
+          "reversesEntryId",
+          "lines"
+        ]
+      },
+      "StatementLineDto": {
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "debit",
+              "credit"
+            ]
+          },
+          "amountPaise": {
+            "type": "number"
+          },
+          "balanceAfterPaise": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "entryId",
+          "occurredAt",
+          "eventType",
+          "direction",
+          "amountPaise",
+          "balanceAfterPaise"
+        ]
+      },
+      "PeriodDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-12-31"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
+      "MovementDto": {
+        "type": "object",
+        "properties": {
+          "eventType": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "number"
+          },
+          "totalPaise": {
+            "type": "number",
+            "description": "Sum of the debit side of the entries, in paise."
+          }
+        },
+        "required": [
+          "eventType",
+          "entries",
+          "totalPaise"
+        ]
+      },
+      "TotalsDto": {
+        "type": "object",
+        "properties": {
+          "advancesReceivedPaise": {
+            "type": "number"
+          },
+          "refundsToSourcePaise": {
+            "type": "number"
+          },
+          "cookPayoutsPaise": {
+            "type": "number"
+          },
+          "commissionEarnedPaise": {
+            "type": "number"
+          },
+          "mealsDelivered": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "advancesReceivedPaise",
+          "refundsToSourcePaise",
+          "cookPayoutsPaise",
+          "commissionEarnedPaise",
+          "mealsDelivered"
+        ]
+      },
+      "ClosingBalancesDto": {
+        "type": "object",
+        "properties": {
+          "gatewayClearingPaise": {
+            "type": "number"
+          },
+          "customerAdvancePaise": {
+            "type": "number"
+          },
+          "customerWalletPaise": {
+            "type": "number"
+          },
+          "cookPayablePaise": {
+            "type": "number"
+          },
+          "riderPayablePaise": {
+            "type": "number"
+          },
+          "commissionRevenuePaise": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "gatewayClearingPaise",
+          "customerAdvancePaise",
+          "customerWalletPaise",
+          "cookPayablePaise",
+          "riderPayablePaise",
+          "commissionRevenuePaise"
+        ]
+      },
+      "CheckDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "ok",
+          "detail"
+        ]
+      },
+      "ReconciliationDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/PeriodDto"
+          },
+          "generatedAt": {
+            "type": "string"
+          },
+          "movements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovementDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/TotalsDto"
+          },
+          "closingBalances": {
+            "$ref": "#/components/schemas/ClosingBalancesDto"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckDto"
+            }
+          }
+        },
+        "required": [
+          "period",
+          "generatedAt",
+          "movements",
+          "totals",
+          "closingBalances",
+          "checks"
         ]
       },
       "CheckResult": {

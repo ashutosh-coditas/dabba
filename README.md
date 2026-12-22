@@ -5,7 +5,7 @@ an ops team on one platform. Built and demoed locally first.
 
 ## Status
 Foundation is complete (D0 to D5): repo, guardrails, tooling, monorepo, documentation baseline and the running platform shell.
-Next: the ledger and subscriptions (D6). See `docs/` for plans and decisions.
+D6 (core domain) is in progress: the ledger is built (D6.1). Next: identity, catalog and customers (D6.2), then payments, subscriptions and meal orders. See `docs/` for plans and decisions.
 
 ## Stack
 TypeScript, NestJS (modular monolith), PostgreSQL 16 with Prisma, Redis, Next.js PWAs with Tailwind,

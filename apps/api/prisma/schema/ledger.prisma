@@ -1,0 +1,80 @@
+// Ledger module tables (see apps/api/src/modules/ledger/docs/design.md).
+// Append-only double-entry ledger. Money is integer paise.
+
+enum AccountType {
+  asset
+  liability
+  revenue
+  expense
+
+  @@map("account_type")
+}
+
+enum EntryDirection {
+  debit
+  credit
+
+  @@map("entry_direction")
+}
+
+/// A ledger account. Created on first use from the chart of accounts (domain/accounts.ts).
+model LedgerAccount {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// `kind` or `kind:ownerId`, for example `customer_wallet:7f3a...`.
+  code        String      @unique
+  kind        String
+  type        AccountType
+  ownerId     String?     @map("owner_id")
+  /// When true the account balance can never go below zero (wallets, advances).
+  nonNegative Boolean     @default(false) @map("non_negative")
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  lines JournalLine[]
+
+  @@index([kind])
+  @@map("ledger_account")
+}
+
+/// One business event as one balanced entry. Never updated or deleted.
+model JournalEntry {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventType        String   @map("event_type")
+  idempotencyKey   String   @unique @map("idempotency_key")
+  requestHash      String   @map("request_hash")
+  occurredAt       DateTime @map("occurred_at") @db.Timestamptz(3)
+  postedAt         DateTime @default(now()) @map("posted_at") @db.Timestamptz(3)
+  description      String?
+  referenceType    String?  @map("reference_type")
+  referenceId      String?  @map("reference_id")
+  actor            String
+  /// Required for reversals and manual adjustments.
+  reason           String?
+  /// Set when this entry reverses another one. An entry can be reversed only once.
+  reversesEntryId  String?  @unique @map("reverses_entry_id") @db.Uuid
+
+  reverses   JournalEntry?  @relation("Reversal", fields: [reversesEntryId], references: [id])
+  reversedBy JournalEntry?  @relation("Reversal")
+  lines      JournalLine[]
+
+  @@index([occurredAt])
+  @@index([eventType, occurredAt])
+  @@index([referenceType, referenceId])
+  @@map("journal_entry")
+}
+
+model JournalLine {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  entryId     String         @map("entry_id") @db.Uuid
+  accountId   String         @map("account_id") @db.Uuid
+  direction   EntryDirection
+  /// Integer paise, always positive; the direction says which side.
+  amountPaise BigInt         @map("amount_paise")
+  lineNo      Int            @map("line_no")
+
+  entry   JournalEntry  @relation(fields: [entryId], references: [id])
+  account LedgerAccount @relation(fields: [accountId], references: [id])
+
+  @@unique([entryId, lineNo])
+  @@index([accountId])
+  @@map("journal_line")
+}
