@@ -26,9 +26,17 @@ export async function createTestApp(): Promise<TestApp> {
   return { app, module, clock, prisma: module.get(PrismaService) };
 }
 
-const TABLES = ['setting', 'audit_log', 'idempotency_record', 'holiday'] as const;
+const TABLES = [
+  'journal_line',
+  'journal_entry',
+  'ledger_account',
+  'setting',
+  'audit_log',
+  'idempotency_record',
+  'holiday',
+] as const;
 
-/** Empties the platform tables (TRUNCATE is not blocked by the append-only triggers). */
+/** Empties the tables (TRUNCATE is not blocked by the append-only row triggers). */
 export async function resetDatabase(prisma: PrismaService): Promise<void> {
   const rows = await prisma.$queryRaw<{ current_database: string }[]>`SELECT current_database()`;
   const name = rows[0]?.current_database;

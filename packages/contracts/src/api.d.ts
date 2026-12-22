@@ -100,6 +100,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ledger/trial-balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LedgerController_trialBalance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ledger/entries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LedgerController_entry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ledger/accounts/{code}/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LedgerController_statement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ledger/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LedgerController_reconciliation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -153,6 +217,95 @@ export interface components {
             reason: string;
             changedBy: string;
             createdAt: string;
+        };
+        AccountBalanceDto: {
+            /** @example customer_wallet:7f3a */
+            code: string;
+            kind: string;
+            /** @enum {string} */
+            type: "asset" | "liability" | "revenue" | "expense";
+            /** @description Integer paise on the account normal side. */
+            balancePaise: number;
+        };
+        TrialBalanceDto: {
+            accounts: components["schemas"]["AccountBalanceDto"][];
+            totalDebitsPaise: number;
+            totalCreditsPaise: number;
+            /** @description True when total debits equal total credits. */
+            balanced: boolean;
+        };
+        EntryReferenceDto: {
+            type: string;
+            id: string;
+        };
+        EntryLineDto: {
+            lineNo: number;
+            account: string;
+            /** @enum {string} */
+            direction: "debit" | "credit";
+            amountPaise: number;
+        };
+        EntryViewDto: {
+            id: string;
+            eventType: string;
+            idempotencyKey: string;
+            occurredAt: string;
+            postedAt: string;
+            description: string | null;
+            reference: components["schemas"]["EntryReferenceDto"] | null;
+            actor: string;
+            reason: string | null;
+            reversesEntryId: string | null;
+            lines: components["schemas"]["EntryLineDto"][];
+        };
+        StatementLineDto: {
+            entryId: string;
+            occurredAt: string;
+            eventType: string;
+            /** @enum {string} */
+            direction: "debit" | "credit";
+            amountPaise: number;
+            balanceAfterPaise: number;
+        };
+        PeriodDto: {
+            /** @example 2026-12-01 */
+            from: string;
+            /** @example 2026-12-31 */
+            to: string;
+        };
+        MovementDto: {
+            eventType: string;
+            entries: number;
+            /** @description Sum of the debit side of the entries, in paise. */
+            totalPaise: number;
+        };
+        TotalsDto: {
+            advancesReceivedPaise: number;
+            refundsToSourcePaise: number;
+            cookPayoutsPaise: number;
+            commissionEarnedPaise: number;
+            mealsDelivered: number;
+        };
+        ClosingBalancesDto: {
+            gatewayClearingPaise: number;
+            customerAdvancePaise: number;
+            customerWalletPaise: number;
+            cookPayablePaise: number;
+            riderPayablePaise: number;
+            commissionRevenuePaise: number;
+        };
+        CheckDto: {
+            name: string;
+            ok: boolean;
+            detail: string;
+        };
+        ReconciliationDto: {
+            period: components["schemas"]["PeriodDto"];
+            generatedAt: string;
+            movements: components["schemas"]["MovementDto"][];
+            totals: components["schemas"]["TotalsDto"];
+            closingBalances: components["schemas"]["ClosingBalancesDto"];
+            checks: components["schemas"]["CheckDto"][];
         };
         CheckResult: {
             /** @enum {string} */
@@ -307,6 +460,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SettingHistoryItemDto"][];
+                };
+            };
+        };
+    };
+    LedgerController_trialBalance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrialBalanceDto"];
+                };
+            };
+        };
+    };
+    LedgerController_entry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntryViewDto"];
+                };
+            };
+        };
+    };
+    LedgerController_statement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementLineDto"][];
+                };
+            };
+        };
+    };
+    LedgerController_reconciliation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReconciliationDto"];
                 };
             };
         };
