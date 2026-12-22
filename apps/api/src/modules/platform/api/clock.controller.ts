@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpStatus, Inject, Post } from '@nestjs/common';
-import { ApiOkResponse, ApiProperty, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOkResponse, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
+import { Public, Roles } from '../../../shared/auth/auth';
 import { APP_ENV, type AppEnv } from '../../../shared/config/env';
 import { AppError } from '../../../shared/errors/app-error';
 import { businessDateOf } from '../domain/business-time';
@@ -27,7 +28,7 @@ export class ClockView {
 const setBody = z.object({ at: z.iso.datetime(), frozen: z.boolean().optional() });
 const advanceBody = z.object({ minutes: z.number().int().min(-525_600).max(525_600) });
 
-/** Time simulator for the demo. Writes work only when DEMO_CLOCK_ENABLED=true. */
+/** Time simulator for the demo. Reading is open; changing needs the ops role and DEMO_CLOCK_ENABLED=true. */
 @ApiTags('platform')
 @Controller('platform/clock')
 export class ClockController {
@@ -36,12 +37,15 @@ export class ClockController {
     @Inject(APP_ENV) private readonly env: AppEnv,
   ) {}
 
+  @Public()
   @Get()
   @ApiOkResponse({ type: ClockView })
   read(): ClockView {
     return this.view();
   }
 
+  @Roles('ops')
+  @ApiBearerAuth()
   @Post('set')
   @ApiOkResponse({ type: ClockView })
   set(@Body() body: unknown): ClockView {
@@ -50,6 +54,8 @@ export class ClockController {
     return this.view();
   }
 
+  @Roles('ops')
+  @ApiBearerAuth()
   @Post('advance')
   @ApiOkResponse({ type: ClockView })
   advance(@Body() body: unknown): ClockView {
@@ -58,6 +64,8 @@ export class ClockController {
     return this.view();
   }
 
+  @Roles('ops')
+  @ApiBearerAuth()
   @Post('reset')
   @ApiOkResponse({ type: ClockView })
   reset(): ClockView {

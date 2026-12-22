@@ -27,6 +27,10 @@ export async function createTestApp(): Promise<TestApp> {
 }
 
 const TABLES = [
+  'session',
+  'otp_challenge',
+  'staff_credential',
+  'app_user',
   'journal_line',
   'journal_entry',
   'ledger_account',

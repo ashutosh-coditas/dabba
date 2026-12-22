@@ -53,7 +53,7 @@ One per Must requirement. Detailed cases are in `test-cases.md`.
 ## Built in D6.1
 
 - Posting, idempotency, reversals, manual adjustments, balances, statements, trial balance and the reconciliation report are implemented and tested.
-- The read endpoints are unauthenticated until identity and roles arrive in D6.2. Nothing writes over HTTP; other modules post through `LedgerService`.
+- The read endpoints are open to the finance and ops roles only (D6.2a). Nothing writes over HTTP; other modules post through `LedgerService`.
 - The reconciliation report is an internal-consistency report for now (debits equal credits, accounting equation, no negative customer balances). The tie-out to gateway records is added with payments (D6.3).
 - Commission is `commission.rate_bps` (default 1000 = 10%, placeholder until Q-026 is answered). The rate in force when the event is recorded is used.
 - The CSV export (LED-008) is planned for D8.

@@ -1,0 +1,85 @@
+// Identity module tables (see apps/api/src/modules/identity/docs/design.md).
+// People who can sign in, their credentials and sessions.
+
+enum UserRole {
+  customer
+  cook
+  rider
+  ops
+  finance
+
+  @@map("user_role")
+}
+
+enum UserStatus {
+  active
+  suspended
+
+  @@map("user_status")
+}
+
+/// A person who can sign in. Customers, cooks and riders use a phone number and OTP;
+/// ops and finance staff use an email and password.
+model AppUser {
+  id        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Normalised +91XXXXXXXXXX. Required for customer, cook and rider.
+  phone     String?    @unique
+  /// Lower case. Required for ops and finance.
+  email     String?    @unique
+  role      UserRole
+  status    UserStatus @default(active)
+  /// Interface language (IDN-004).
+  locale    String     @default("en")
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  credential StaffCredential?
+  sessions   Session[]
+
+  @@map("app_user")
+}
+
+/// Password login for staff. Only a salted scrypt hash is stored.
+model StaffCredential {
+  userId         String    @id @map("user_id") @db.Uuid
+  passwordHash   String    @map("password_hash")
+  failedAttempts Int       @default(0) @map("failed_attempts")
+  lockedUntil    DateTime? @map("locked_until") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user AppUser @relation(fields: [userId], references: [id])
+
+  @@map("staff_credential")
+}
+
+/// A one-time code sent to a phone. The code itself is never stored, only a salted hash.
+model OtpChallenge {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phone      String
+  codeSalt   String    @map("code_salt")
+  codeHash   String    @map("code_hash")
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  attempts   Int       @default(0)
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([phone, createdAt(sort: Desc)])
+  @@map("otp_challenge")
+}
+
+/// A signed-in device. The bearer token is random; only its SHA-256 hash is stored.
+model Session {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  /// How the person proved who they are: otp or password.
+  method    String
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user AppUser @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("session")
+}

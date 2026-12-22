@@ -10,7 +10,7 @@ Every external service sits behind a **port** (an interface owned by a module). 
 |---|---|---|---|---|
 | `Clock` | platform | system clock or controllable demo clock | same | Never call `Date.now()` in domain code |
 | `PaymentGateway` | payments | fake provider (succeed, fail, duplicate webhook, delayed webhook) | Razorpay-style gateway with UPI | Verify signature, dedupe by provider event id |
-| `OtpSender` | identity | fixed or visible code in the dev inbox | SMS provider | Rate-limited |
+| `OtpSender` | identity | fake sender: codes shown in the dev inbox (`GET /v1/dev/otp-inbox`, local only) or a fixed `FAKE_OTP_CODE` | SMS provider | Rate-limited per phone per hour (built) |
 | `NotificationChannel` | notifications | dev inbox (database table plus ops screen) | WhatsApp Business API, SMS, push | WhatsApp templates need approval, so start early |
 | `Maps` | delivery | straight-line distance between coordinates | geocoding and routing provider | Cost per call is tracked (NFR-010) |
 | `FileStorage` | delivery | local folder | S3-compatible storage | Delivery photos and documents |

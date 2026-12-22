@@ -35,4 +35,18 @@ describe('parseEnv', () => {
       parseEnv({ ...valid, NODE_ENV: 'production', DEMO_CLOCK_ENABLED: 'true' }),
     ).toThrow(/DEMO_CLOCK_ENABLED/);
   });
+
+  it('keeps the fake OTP helpers off by default and out of production', () => {
+    const env = parseEnv(valid);
+    expect(env.DEV_INBOX_ENABLED).toBe(false);
+    expect(env.FAKE_OTP_CODE).toBeUndefined();
+    expect(parseEnv({ ...valid, FAKE_OTP_CODE: '123456' }).FAKE_OTP_CODE).toBe('123456');
+    expect(() => parseEnv({ ...valid, FAKE_OTP_CODE: '12' })).toThrow(/six digits/);
+    expect(() => parseEnv({ ...valid, NODE_ENV: 'production', DEV_INBOX_ENABLED: 'true' })).toThrow(
+      /DEV_INBOX_ENABLED/,
+    );
+    expect(() => parseEnv({ ...valid, NODE_ENV: 'production', FAKE_OTP_CODE: '123456' })).toThrow(
+      /FAKE_OTP_CODE/,
+    );
+  });
 });

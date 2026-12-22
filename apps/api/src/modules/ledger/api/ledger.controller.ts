@@ -1,6 +1,7 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { ApiOkResponse, ApiProperty, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOkResponse, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
+import { Roles } from '../../../shared/auth/auth';
 import {
   LedgerQueryService,
   type AccountBalance,
@@ -114,9 +115,11 @@ const statementQuery = z.object({
 
 /**
  * Read-only for now. Posting happens only through LedgerService (called by other modules).
- * Access control (finance and ops only) arrives with identity and roles in D6.2.
+ * Finance and ops only (IDN-002).
  */
 @ApiTags('ledger')
+@ApiBearerAuth()
+@Roles('finance', 'ops')
 @Controller('ledger')
 export class LedgerController {
   constructor(private readonly queries: LedgerQueryService) {}

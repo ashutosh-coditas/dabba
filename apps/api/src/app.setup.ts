@@ -23,6 +23,7 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
     .setTitle('Dabba API')
     .setDescription('Home-cooked lunch subscription platform. Money is integer paise.')
     .setVersion('0.1.0')
+    .addBearerAuth()
     .build();
   return SwaggerModule.createDocument(app, config, { extraModels: [ErrorResponse] });
 }

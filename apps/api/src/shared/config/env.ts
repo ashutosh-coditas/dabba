@@ -25,10 +25,27 @@ const envSchema = z
     REDIS_URL: z.string().min(1),
     WEB_ORIGINS: csv(LOCAL_WEB_ORIGINS),
     DEMO_CLOCK_ENABLED: z.stringbool().default(false),
+    /** Only the local fake exists. A real SMS provider is a later adapter (ADR 0005). */
+    OTP_PROVIDER: z.enum(['fake']).default('fake'),
+    /** Exposes sent codes at GET /v1/dev/otp-inbox. Local and test only. */
+    DEV_INBOX_ENABLED: z.stringbool().default(false),
+    /** Optional fixed code (six digits) so demos and UI tests are repeatable. Local only. */
+    FAKE_OTP_CODE: z
+      .string()
+      .regex(/^\d{6}$/, 'FAKE_OTP_CODE must be six digits')
+      .optional(),
   })
   .refine((env) => !(env.NODE_ENV === 'production' && env.DEMO_CLOCK_ENABLED), {
     message: 'DEMO_CLOCK_ENABLED must be false in production',
     path: ['DEMO_CLOCK_ENABLED'],
+  })
+  .refine((env) => !(env.NODE_ENV === 'production' && env.DEV_INBOX_ENABLED), {
+    message: 'DEV_INBOX_ENABLED must be false in production',
+    path: ['DEV_INBOX_ENABLED'],
+  })
+  .refine((env) => !(env.NODE_ENV === 'production' && env.FAKE_OTP_CODE), {
+    message: 'FAKE_OTP_CODE must not be set in production',
+    path: ['FAKE_OTP_CODE'],
   });
 
 export type AppEnv = z.infer<typeof envSchema>;
