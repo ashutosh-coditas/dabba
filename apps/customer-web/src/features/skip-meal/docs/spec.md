@@ -7,22 +7,46 @@
 - Last updated: 2026-12-22
 
 ## Purpose
-<!-- One paragraph: what this module is responsible for. -->
+Today's meal, the cutoff countdown, and skip, pause or redirect with the credit shown.
 
 ## Requirements
-| ID | Requirement | Priority (MoSCoW) | Source |
-|---|---|---|---|
-| SKP-001 | | Must | |
+The screens deliver these requirements (shown through the app). Source of truth: `docs/requirements/register.md`. Priority: M must, S should, C could, W won't (deferred).
+
+| ID | Requirement | MoSCoW | Demo | Status |
+|---|---|---|---|---|
+| SUB-002 | A customer can skip a day before the cutoff. | M | Y | Confirmed |
+| SUB-003 | A customer can pause for a date range (for example holidays) before the cutoff. | M | Y | Confirmed |
+| SUB-004 | A customer can redirect one day's delivery to another saved address before the cutoff. | S | N | Confirmed |
+| SUB-005 | The cutoff is a setting, not a constant. | M | Y | Confirmed |
+| SUB-006 | A meal skipped before the cutoff is credited back; the customer pays only for meals delivered. | M | Y | Confirmed |
+| SUB-007 | A skip after the cutoff is not refunded by default, except a limited number of sickness exceptions per month. | S | N | Open |
+| SUB-008 | Plans follow a working-day calendar; no orders on holidays. | M | Y | Confirmed |
 
 ## Business rules
-<!-- Reference docs/requirements/business-rules.md. Values come from settings. -->
+Source of truth: `docs/requirements/business-rules.md`. Values come from settings.
 
-## Inputs and outputs
-<!-- Commands, queries, events consumed and emitted. -->
+| Rule | Setting key | Default |
+|---|---|---|
+| BR-002: Deliveries run on working days only. Holidays come from the holiday calendar. | `calendar.working_days` | Monday to Friday |
+| BR-003: The customer cutoff for skip, pause and redirect is a number of hours before the window start. | `order.cutoff_hours_before_window` | 12 |
+| BR-005: A meal skipped or paused before the cutoff is credited back in full to the customer's wallet. | `skip.credit_percent_before_cutoff` | 100 |
+| BR-006: A meal skipped after the cutoff is not credited. | `skip.credit_percent_after_cutoff` | 0 |
+| BR-007: Sickness exception: a customer may skip after the cutoff and still get a credit, a limited number of times per month. | `skip.sickness_exceptions_per_month` | 2 |
+| BR-008: A sickness exception credits only a share of the price, because the cook may already have bought ingredients. | `skip.sickness_credit_percent` | 50 |
+| BR-009: A redirect to another saved address is allowed before the cutoff, within the same delivery area. | `redirect.same_area_only` | true |
 
 ## Acceptance criteria
-- [ ] SKP-001:
+One per Must requirement the screen delivers. Detailed cases are in `test-cases.md`.
+
+- [ ] SUB-002: A customer can skip a day before the cutoff.
+- [ ] SUB-003: A customer can pause for a date range (for example holidays) before the cutoff.
+- [ ] SUB-005: The cutoff is a setting, not a constant.
+- [ ] SUB-006: A meal skipped before the cutoff is credited back; the customer pays only for meals delivered.
+- [ ] SUB-008: Plans follow a working-day calendar; no orders on holidays.
 
 ## Edge cases and exceptions
+See the exception paths in `docs/product/journeys.md` and the rules above.
 
 ## Open questions
+- Q-007 (P1): What is the cutoff for skip, pause and redirect? Fixed time the night before, or hours before lunch?
+- Q-008 (P1): After the cutoff, who pays for ingredients already bought: the customer, the cook or the platform?

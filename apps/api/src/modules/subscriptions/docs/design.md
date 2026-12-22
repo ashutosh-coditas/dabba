@@ -1,29 +1,22 @@
 # subscriptions: design
 
 - Module: subscriptions
+- Prefix: SUB
 - Status: draft
 - Owner:
 - Last updated: 2026-12-22
 
 ## Responsibilities and boundaries
-<!-- What it owns, what it must not do. Public interface is index.ts only. -->
+Owns plans, subscriptions, skips, pauses and redirects, and the rules on what a customer may change and when.
+
+## Rules in code and settings
+The cutoff comes from settings (`order.cutoff_hours_before_window`) and is evaluated in Asia/Kolkata with the injected clock. A change before the cutoff succeeds and credits the wallet through the ledger; after the cutoff it follows BR-006 to BR-008.
 
 ## Data model
-<!-- Tables, key columns, constraints, indexes. -->
-
-## State machines
-<!-- States and allowed transitions. -->
-
-## APIs and events
-<!-- Endpoints, DTOs, events published and consumed. -->
-
-## Dependencies
-<!-- Other modules and external services (behind interfaces). -->
+See `docs/architecture/data-model.md`: `plan`, `subscription`, `subscription_member`, `skip`, `redirect`.
 
 ## Failure modes
-<!-- What can go wrong and how it is handled. -->
+Two simultaneous skips for the same day collapse to one (unique key); the credit is posted once (idempotency key from subscription, member and date).
 
 ## Security and privacy notes
-
-## Decisions
-<!-- Link ADRs in docs/architecture/adr/. -->
+Only the subscription owner can pause or cancel; members can skip their own meal (SUB-009).

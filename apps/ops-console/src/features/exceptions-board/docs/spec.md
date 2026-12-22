@@ -7,22 +7,35 @@
 - Last updated: 2026-12-22
 
 ## Purpose
-<!-- One paragraph: what this module is responsible for. -->
+At-risk orders first, with causes and actions.
 
 ## Requirements
-| ID | Requirement | Priority (MoSCoW) | Source |
-|---|---|---|---|
-| EXB-001 | | Must | |
+The screens deliver these requirements (shown through the app). Source of truth: `docs/requirements/register.md`. Priority: M must, S should, C could, W won't (deferred).
+
+| ID | Requirement | MoSCoW | Demo | Status |
+|---|---|---|---|---|
+| OPS-001 | An exceptions board shows at-risk orders (cook not confirmed, pickup or delivery late) before customers call. | M | Y | Confirmed |
+| OPS-002 | Alert thresholds are settings. | M | Y | Assumed |
+| OPS-004 | A daily summary: orders, on-time rate, cancellations, replacements, claims. | S | Y | Assumed |
 
 ## Business rules
-<!-- Reference docs/requirements/business-rules.md. Values come from settings. -->
+Source of truth: `docs/requirements/business-rules.md`. Values come from settings.
 
-## Inputs and outputs
-<!-- Commands, queries, events consumed and emitted. -->
+| Rule | Setting key | Default |
+|---|---|---|
+| BR-042: An order is "at risk" if the cook has not confirmed by the confirm time. | `ops.cook_confirm_by` | 08:00 |
+| BR-043: An order is "at risk" if pickup is not recorded a set time after the pickup deadline. | `ops.pickup_late_minutes` | 15 |
+| BR-044: An order is "at risk" if delivery is not recorded a set time after the window end. | `ops.delivery_late_minutes` | 10 |
 
 ## Acceptance criteria
-- [ ] EXB-001:
+One per Must requirement the screen delivers. Detailed cases are in `test-cases.md`.
+
+- [ ] OPS-001: An exceptions board shows at-risk orders (cook not confirmed, pickup or delivery late) before customers call.
+- [ ] OPS-002: Alert thresholds are settings.
 
 ## Edge cases and exceptions
+See the exception paths in `docs/product/journeys.md` and the rules above.
 
 ## Open questions
+- Q-036 (P1): What counts as "a problem before the customer calls"? Which signals and thresholds?
+- Q-038 (P3): Who staffs ops and in which hours?

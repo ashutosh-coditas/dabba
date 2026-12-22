@@ -1,29 +1,26 @@
 # meal-orders: design
 
 - Module: meal-orders
+- Prefix: ORD
 - Status: draft
 - Owner:
 - Last updated: 2026-12-22
 
 ## Responsibilities and boundaries
-<!-- What it owns, what it must not do. Public interface is index.ts only. -->
+Owns meal orders, their state machine and cook capacity per day.
 
-## Data model
-<!-- Tables, key columns, constraints, indexes. -->
+## State machine
+`scheduled -> locked -> cooking -> picked_up -> delivered`, with side exits `skipped` (before lock), `cancelled`, and `failed` (with a reason). Every transition is a function that checks the current state and writes a `meal_order_event`.
 
-## State machines
-<!-- States and allowed transitions. -->
+## Jobs
+- Order generation (daily): one order per subscription member per working day, unless skipped, paused or a holiday.
+- Daily lock (at the cutoff): lock orders, snapshot diet and allergens, confirm the capacity reservation.
 
-## APIs and events
-<!-- Endpoints, DTOs, events published and consumed. -->
-
-## Dependencies
-<!-- Other modules and external services (behind interfaces). -->
+## Capacity
+Reservation uses one conditional update (`reserved < capacity`) so concurrent requests cannot overshoot. A CHECK constraint is the backstop.
 
 ## Failure modes
-<!-- What can go wrong and how it is handled. -->
+Job re-run is safe (unique key on subscription, member and date). A lock that fails halfway resumes from unlocked orders.
 
-## Security and privacy notes
-
-## Decisions
-<!-- Link ADRs in docs/architecture/adr/. -->
+## Dependencies
+subscriptions (what to generate), catalog (capacity), customers (snapshots), ledger (revenue on delivery).
