@@ -14,7 +14,12 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "setup": "bash scripts/setup.sh",
+    "db:migrate": "pnpm --filter @dabba/api db:migrate",
+    "db:generate": "pnpm --filter @dabba/api db:generate",
+    "contracts": "pnpm --filter @dabba/api openapi:generate && pnpm --filter @dabba/contracts generate",
+    "theme": "pnpm --filter @dabba/ui theme:generate"
   },
   "devDependencies": {
     "eslint": "^10.17.0",

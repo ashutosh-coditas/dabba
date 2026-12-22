@@ -14,6 +14,7 @@ export const base = tseslint.config(
       '**/.next/**',
       '**/.turbo/**',
       '**/coverage/**',
+      '**/generated/**',
     ],
   },
   ...tseslint.configs.recommended,
@@ -26,6 +27,11 @@ export const base = tseslint.config(
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
     },
+  },
+  {
+    // NestJS dependency injection needs constructor parameter types as real (runtime) imports.
+    files: ['apps/api/**/*.ts'],
+    rules: { '@typescript-eslint/consistent-type-imports': 'off' },
   },
   {
     files: ['apps/api/src/**/*.ts'],

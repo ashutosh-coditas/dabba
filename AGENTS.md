@@ -16,6 +16,10 @@ Next.js PWAs, pnpm + Turborepo.
 - Business rule values (cutoff, commission, prices) are settings, not code.
 - Never commit secrets or real customer data.
 
+## Commands
+`make setup` (first time), `make dev`, `make check` (what CI runs), `pnpm contracts`
+after API changes, `pnpm theme` after token changes.
+
 ## Git
 - Short-lived branches from `main`: `type/short-description`.
 - Conventional Commits. Squash merge. No Jira key.

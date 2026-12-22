@@ -1,7 +1,10 @@
 {
   "extends": "../../packages/config/tsconfig.base.json",
-  "include": ["src"],
+  "include": ["src", "test", "vitest.config.mts", "prisma.config.ts"],
   "compilerOptions": {
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "types": ["node"],
     "paths": {
       "@modules/*": ["./src/modules/*"]
     }

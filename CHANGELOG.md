@@ -3,3 +3,13 @@
 All notable changes are recorded here. Format: Keep a Changelog; versions follow SemVer.
 
 ## [Unreleased]
+
+### Added
+- Documentation baseline: requirements register, business rules, open questions, personas, journeys, demo scope, UX tokens, architecture overview, data model, integrations and decision records.
+- Module and feature docs filled from the register: spec, plan, tasks and test cases for all 16 modules and 12 features.
+- Running platform shell: NestJS API with validated config, health check, OpenAPI, standard error shape and request ids.
+- Platform module: injectable clock and demo clock, settings with history, idempotency, audit log and working-day calendar, with tests.
+- Prisma schema and first migration; append-only protection for the audit log and settings history.
+- API contract types generated into `@dabba/contracts`.
+- Four Next.js PWA shells (customer, cook, rider, ops) with design tokens, i18n, manifest, icons, service worker and offline page.
+- CI workflow, `make setup`, `make dev` and `make check`.

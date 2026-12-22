@@ -1,3 +1,21 @@
 {
-  "app.name": "Dabba"
+  "app.name": "Dabba",
+  "app.description": "Home-cooked lunch, delivered.",
+  "app.customer.title": "Dabba",
+  "app.customer.tagline": "Home-cooked lunch, delivered to your desk.",
+  "app.cook.title": "Dabba for Cooks",
+  "app.cook.tagline": "Your kitchen, your menu, your earnings.",
+  "app.rider.title": "Dabba for Riders",
+  "app.rider.tagline": "Your route for today.",
+  "app.ops.title": "Dabba Operations",
+  "app.ops.tagline": "Today's exceptions and money, in one place.",
+  "shell.status.title": "Service status",
+  "shell.status.checking": "Checking the service…",
+  "shell.status.connected": "Connected",
+  "shell.status.unreachable": "Cannot reach the service",
+  "shell.network.offline": "You are offline. Showing saved content.",
+  "shell.offline.title": "You are offline",
+  "shell.offline.body": "Check your connection. Anything you saved will sync when you are back online.",
+  "shell.offline.retry": "Try again",
+  "shell.coming_soon": "The screens for this app arrive in a later phase."
 }

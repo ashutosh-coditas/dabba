@@ -1,0 +1,59 @@
+// Platform module tables (see apps/api/src/modules/platform/docs/design.md).
+
+/// A business setting. History is kept: the value in force at a time is the row with the
+/// latest effective_from at or before that time.
+model Setting {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key           String
+  value         Json
+  effectiveFrom DateTime @map("effective_from") @db.Timestamptz(3)
+  reason        String
+  changedBy     String   @map("changed_by")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([key, effectiveFrom])
+  @@index([key, effectiveFrom(sort: Desc)])
+  @@map("setting")
+}
+
+/// Append-only record of who changed what and why (updates and deletes are blocked by a trigger).
+model AuditLog {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actor      String
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  reason     String?
+  before     Json?
+  after      Json?
+  requestId  String?  @map("request_id")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_log")
+}
+
+/// Stored result of an operation identified by (scope, key), so a retry does not repeat it.
+model IdempotencyRecord {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  scope       String
+  key         String
+  requestHash String    @map("request_hash")
+  status      String
+  response    Json?
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+
+  @@unique([scope, key])
+  @@map("idempotency_record")
+}
+
+/// Non-working days (public holidays and ops-declared closures). Dates are business dates (IST).
+model Holiday {
+  date      DateTime @id @db.Date
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("holiday")
+}

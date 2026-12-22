@@ -33,3 +33,9 @@ test-results/
 
 # Private working notes (client conversation details)
 conversations/
+
+# Generated Prisma client
+apps/api/src/generated/
+
+# Next.js
+next-env.d.ts

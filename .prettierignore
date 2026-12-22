@@ -7,3 +7,9 @@ coverage
 pnpm-lock.yaml
 conversations
 *.md
+
+# Generated files
+packages/contracts/openapi.json
+packages/contracts/src/api.d.ts
+apps/api/src/generated
+packages/ui/src/theme.css

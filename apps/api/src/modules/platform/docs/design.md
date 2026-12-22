@@ -1,29 +1,40 @@
 # platform: design
 
 - Module: platform
+- Prefix: PLT
 - Status: draft
 - Owner:
 - Last updated: 2026-12-22
 
 ## Responsibilities and boundaries
-<!-- What it owns, what it must not do. Public interface is index.ts only. -->
+Foundations used by all modules: Clock, settings, idempotency, audit and holiday calendar. It depends on nothing else.
 
-## Data model
-<!-- Tables, key columns, constraints, indexes. -->
+## Clock
+`Clock` port with a system clock and a controllable demo clock (non-production only, BR-052). Domain code never calls `Date.now()`.
 
-## State machines
-<!-- States and allowed transitions. -->
+## Settings
+Typed reads by key with change history (`effective_from`, reason, who). A read returns the value effective at a given time. Writes are audited.
 
-## APIs and events
-<!-- Endpoints, DTOs, events published and consumed. -->
+## Idempotency
+`execute(scope, key, requestHash, fn)`: first call runs `fn` and stores the response; repeats return the stored response; the same key with a different request is an error.
 
-## Dependencies
-<!-- Other modules and external services (behind interfaces). -->
+## Audit
+`audit.record({ actor, action, entity, reason, before, after })`, append-only.
 
-## Failure modes
-<!-- What can go wrong and how it is handled. -->
+## Holiday calendar
+`isWorkingDay(date)` from `calendar.working_days` and the `holiday` table.
 
-## Security and privacy notes
+## As built (D5)
+- Tables: `setting`, `audit_log`, `idempotency_record`, `holiday` (`apps/api/prisma/schema/platform.prisma`). `setting` and `audit_log` are append-only (database trigger `forbid_change`).
+- Settings are typed definitions (`defineSetting`) in a registry. Each module registers its own definitions as it is built; unknown keys cannot be read or written. Reads fall back to the definition's default until a value is recorded.
+- Changing settings through the API arrives with identity and roles (D7). Until then settings change through `SettingsService`.
+- The demo clock exists only when `DEMO_CLOCK_ENABLED=true`; environment validation refuses it in production.
 
-## Decisions
-<!-- Link ADRs in docs/architecture/adr/. -->
+## API
+| Method and path | Purpose |
+|---|---|
+| `GET /health` | Database and Redis status (503 if either is down) |
+| `GET /v1/platform/clock` | Current instant, business date, clock source and mode |
+| `POST /v1/platform/clock/set`, `/advance`, `/reset` | Move the demo clock (403 unless enabled) |
+| `GET /v1/platform/settings` | Every setting with its value now and source |
+| `GET /v1/platform/settings/:key/history` | Change history of one setting |

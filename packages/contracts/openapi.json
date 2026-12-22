@@ -1,0 +1,380 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/v1/platform/clock": {
+      "get": {
+        "operationId": "ClockController_read",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockView"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/v1/platform/clock/set": {
+      "post": {
+        "operationId": "ClockController_set",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockView"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/v1/platform/clock/advance": {
+      "post": {
+        "operationId": "ClockController_advance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockView"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/v1/platform/clock/reset": {
+      "post": {
+        "operationId": "ClockController_reset",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockView"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/v1/platform/settings": {
+      "get": {
+        "operationId": "SettingsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SettingViewDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/v1/platform/settings/{key}/history": {
+      "get": {
+        "operationId": "SettingsController_history",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SettingHistoryItemDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "platform"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Dabba API",
+    "description": "Home-cooked lunch subscription platform. Money is integer paise.",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "ClockView": {
+        "type": "object",
+        "properties": {
+          "now": {
+            "type": "string",
+            "example": "2026-12-22T05:30:00.000Z",
+            "description": "Current instant (UTC)."
+          },
+          "businessDate": {
+            "type": "string",
+            "example": "2026-12-22",
+            "description": "Business date (Asia/Kolkata)."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "system",
+              "demo"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "running",
+              "frozen"
+            ]
+          },
+          "shifted": {
+            "type": "boolean",
+            "description": "True when the demo clock differs from real time."
+          }
+        },
+        "required": [
+          "now",
+          "businessDate",
+          "source",
+          "mode",
+          "shifted"
+        ]
+      },
+      "SettingViewDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "order.cutoff_hours_before_window"
+          },
+          "value": {
+            "type": "object",
+            "description": "Value in force now (any JSON value)."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "default",
+              "recorded"
+            ]
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "source",
+          "description"
+        ]
+      },
+      "SettingHistoryItemDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "object"
+          },
+          "effectiveFrom": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "changedBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "effectiveFrom",
+          "reason",
+          "changedBy",
+          "createdAt"
+        ]
+      },
+      "CheckResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "Checks": {
+        "type": "object",
+        "properties": {
+          "database": {
+            "$ref": "#/components/schemas/CheckResult"
+          },
+          "redis": {
+            "$ref": "#/components/schemas/CheckResult"
+          }
+        },
+        "required": [
+          "database",
+          "redis"
+        ]
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ]
+          },
+          "checks": {
+            "$ref": "#/components/schemas/Checks"
+          },
+          "time": {
+            "type": "string",
+            "example": "2026-12-22T05:30:00.000Z"
+          }
+        },
+        "required": [
+          "status",
+          "checks",
+          "time"
+        ]
+      },
+      "ErrorBody": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "validation_failed",
+            "description": "Stable code; apps translate it."
+          },
+          "message": {
+            "type": "string",
+            "description": "Developer-facing explanation (English)."
+          },
+          "details": {
+            "type": "object",
+            "description": "Structured extra information."
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Correlates the response with server logs."
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "requestId"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    }
+  }
+}
