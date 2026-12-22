@@ -13,4 +13,7 @@ export function useTestEnvironment(): void {
   process.env.DATABASE_URL = url;
   process.env.REDIS_URL ??= 'redis://localhost:6379';
   process.env.DEMO_CLOCK_ENABLED = 'false';
+  // Tests read codes from the dev inbox, so the random-code path is always exercised.
+  process.env.DEV_INBOX_ENABLED = 'true';
+  delete process.env.FAKE_OTP_CODE;
 }

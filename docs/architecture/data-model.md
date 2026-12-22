@@ -24,8 +24,13 @@ Draft for the demo scope. The schema is built module by module in D5 to D7 using
 | `idempotency_record` | Execute-once for commands and webhooks | `scope`, `key`, `request_hash`, `response` (jsonb), `status`; unique (`scope`, `key`) |
 | `holiday` | Non-working days | `date` (unique), `name` |
 
-## identity (planned)
-`user` (phone, email, role, status, locale), `otp_challenge`, `staff_credential`.
+## identity (built, D6.2a)
+| Table | Purpose | Key columns and constraints |
+|---|---|---|
+| `app_user` | Anyone who can sign in | `phone` unique (`+91XXXXXXXXXX`), `email` unique (lower case), `role` (customer, cook, rider, ops, finance), `status` (active, suspended), `locale`. CHECK: phone for customer, cook and rider; email for ops and finance |
+| `staff_credential` | Password login for staff | `user_id`, `password_hash` (salted scrypt), `failed_attempts`, `locked_until`. Trigger: staff users only |
+| `otp_challenge` | One-time codes | `phone`, `code_salt`, `code_hash`, `expires_at`, `attempts`, `consumed_at`. The code is never stored |
+| `session` | Signed-in devices | `user_id`, `token_hash` unique (SHA-256 of a random token), `method`, `expires_at`, `revoked_at` |
 
 ## customers (planned)
 `customer` (user, name), `address` (customer, label, lat, lng, handover_note, handover_contact), `dietary_profile` (customer or member, diet, allergens[]).

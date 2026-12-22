@@ -37,23 +37,23 @@ model LedgerAccount {
 
 /// One business event as one balanced entry. Never updated or deleted.
 model JournalEntry {
-  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  eventType        String   @map("event_type")
-  idempotencyKey   String   @unique @map("idempotency_key")
-  requestHash      String   @map("request_hash")
-  occurredAt       DateTime @map("occurred_at") @db.Timestamptz(3)
-  postedAt         DateTime @default(now()) @map("posted_at") @db.Timestamptz(3)
-  description      String?
-  referenceType    String?  @map("reference_type")
-  referenceId      String?  @map("reference_id")
-  actor            String
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventType       String   @map("event_type")
+  idempotencyKey  String   @unique @map("idempotency_key")
+  requestHash     String   @map("request_hash")
+  occurredAt      DateTime @map("occurred_at") @db.Timestamptz(3)
+  postedAt        DateTime @default(now()) @map("posted_at") @db.Timestamptz(3)
+  description     String?
+  referenceType   String?  @map("reference_type")
+  referenceId     String?  @map("reference_id")
+  actor           String
   /// Required for reversals and manual adjustments.
-  reason           String?
+  reason          String?
   /// Set when this entry reverses another one. An entry can be reversed only once.
-  reversesEntryId  String?  @unique @map("reverses_entry_id") @db.Uuid
+  reversesEntryId String?  @unique @map("reverses_entry_id") @db.Uuid
 
-  reverses   JournalEntry?  @relation("Reversal", fields: [reversesEntryId], references: [id])
-  reversedBy JournalEntry?  @relation("Reversal")
+  reverses   JournalEntry? @relation("Reversal", fields: [reversesEntryId], references: [id])
+  reversedBy JournalEntry? @relation("Reversal")
   lines      JournalLine[]
 
   @@index([occurredAt])

@@ -60,6 +60,8 @@ make dev        # API (4000) and the four apps (3000 customer, 3001 cook, 3002 r
 make check      # what CI runs: format, lint, typecheck, test, build
 ```
 - The demo clock (time simulator) is off by default. Set `DEMO_CLOCK_ENABLED=true` in `.env` to use `/v1/platform/clock/*`.
+- Sign-in codes are not sent anywhere. With `DEV_INBOX_ENABLED=true` (the `.env.example` default) read the code at `GET /v1/dev/otp-inbox?phone=9876543210`, or set `FAKE_OTP_CODE=123456` for a fixed code in demos.
+- Staff (ops, finance) are created from the command line, never over HTTP: `STAFF_PASSWORD='at least 10 chars' pnpm --filter @dabba/api staff:create ops@example.test ops`.
 - Web apps read `NEXT_PUBLIC_API_URL` (default `http://localhost:4000`).
 - pnpm blocks dependency install scripts by default. Allowed ones are listed under `allowBuilds` in `pnpm-workspace.yaml` (Prisma, SWC).
 - `pnpm setup` is a built-in pnpm command; use `make setup` or `pnpm run setup`.

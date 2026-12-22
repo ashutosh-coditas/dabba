@@ -1,15 +1,18 @@
 import type { Server } from 'node:http';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { bearer, signInAs, type TestUser } from './auth-helpers';
 import { createTestApp, type TestApp } from './create-test-app';
 
 describe('API smoke', () => {
   let t: TestApp;
   let http: Server;
+  let ops: TestUser;
 
   beforeAll(async () => {
     t = await createTestApp();
     http = t.app.getHttpServer() as Server;
+    ops = await signInAs(t, 'ops');
   });
   afterAll(async () => {
     await t.app.close();
@@ -58,13 +61,16 @@ describe('API smoke', () => {
   it('blocks clock changes unless the demo clock is enabled', async () => {
     const res = await request(http)
       .post('/v1/platform/clock/set')
+      .set(...bearer(ops))
       .send({ at: '2026-12-23T00:00:00.000Z' });
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe('demo_clock_disabled');
   });
 
   it('lists settings with their defaults', async () => {
-    const res = await request(http).get('/v1/platform/settings');
+    const res = await request(http)
+      .get('/v1/platform/settings')
+      .set(...bearer(ops));
     expect(res.status).toBe(200);
     expect(res.body).toEqual(
       expect.arrayContaining([
@@ -78,7 +84,9 @@ describe('API smoke', () => {
   });
 
   it('returns 404 for the history of an unknown setting', async () => {
-    const res = await request(http).get('/v1/platform/settings/unknown.key/history');
+    const res = await request(http)
+      .get('/v1/platform/settings/unknown.key/history')
+      .set(...bearer(ops));
     expect(res.status).toBe(404);
     expect(res.body.error.code).toBe('setting_unknown');
   });
